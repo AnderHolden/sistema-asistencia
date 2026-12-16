@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useEffect } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { getFirebaseAuth, getFirebaseDb } from "./firebase";
 import type { Profile } from "@/types/database";
 
@@ -11,9 +11,16 @@ interface AuthCtxType {
   profile: Profile | null;
   loading: boolean;
   signOut: () => void;
+  updateAvatar: (avatarUrl: string | null) => Promise<void>;
 }
 
-const AuthCtx = createContext<AuthCtxType>({ user: null, profile: null, loading: true, signOut: () => {} });
+const AuthCtx = createContext<AuthCtxType>({
+  user: null,
+  profile: null,
+  loading: true,
+  signOut: () => {},
+  updateAvatar: async () => {},
+});
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -108,6 +115,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, []);
 
+  async function updateAvatar(avatarUrl: string | null) {
+    if (!user) throw new Error("No hay sesión activa");
+    const updatedAt = new Date().toISOString();
+    const docRef = doc(getFirebaseDb(), "profiles", user.uid);
+    await updateDoc(docRef, {
+      avatar_url: avatarUrl,
+      updated_at: updatedAt,
+    });
+    setProfile((prev) => {
+      const next = prev
+        ? { ...prev, avatar_url: avatarUrl, updated_at: updatedAt }
+        : { ...buildFallbackProfile(user.uid, user), avatar_url: avatarUrl, updated_at: updatedAt };
+      if (typeof window !== "undefined") {
+        localStorage.setItem(`cached_profile_${user.uid}`, JSON.stringify(next));
+      }
+      return next;
+    });
+  }
+
   function signOut() {
     document.cookie = "auth-session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
     if (typeof window !== "undefined" && user) {
@@ -119,7 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   }
 
-  return <AuthCtx.Provider value={{ user, profile, loading, signOut }}>{children}</AuthCtx.Provider>;
+  return <AuthCtx.Provider value={{ user, profile, loading, signOut, updateAvatar }}>{children}</AuthCtx.Provider>;
 }
 
 export function useAuth() { return useContext(AuthCtx); }

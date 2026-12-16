@@ -4,6 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { Modal } from "@/components/ui/Modal";
+import { PhotoUpload } from "@/components/ui/PhotoUpload";
+import { toast } from "react-hot-toast";
 import {
   HomeIcon,
   UserGroupIcon,
@@ -21,6 +24,7 @@ import {
   CalendarDaysIcon,
   BookOpenIcon,
   ClockIcon,
+  CameraIcon,
 } from "@heroicons/react/24/outline";
 
 interface SidebarProps {
@@ -42,9 +46,31 @@ interface NavSection {
 
 export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { profile, signOut } = useAuth();
+  const { user, profile, signOut, updateAvatar } = useAuth();
   const isAdmin = profile?.role === "super_admin";
   const [logoError, setLogoError] = useState(false);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
+  const [draftAvatar, setDraftAvatar] = useState<string | null>(null);
+  const [savingAvatar, setSavingAvatar] = useState(false);
+
+  function openPhotoModal() {
+    setDraftAvatar(profile?.avatar_url || null);
+    setPhotoModalOpen(true);
+  }
+
+  async function handleSaveAvatar() {
+    setSavingAvatar(true);
+    try {
+      await updateAvatar(draftAvatar);
+      toast.success(draftAvatar ? "Foto de perfil actualizada" : "Foto de perfil eliminada");
+      setPhotoModalOpen(false);
+    } catch (err) {
+      console.error("Error updating avatar:", err);
+      toast.error("No se pudo actualizar la foto de perfil");
+    } finally {
+      setSavingAvatar(false);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -205,9 +231,26 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
         {/* Perfil del Usuario y Cierre de Sesión */}
         <div className="p-4 border-t border-gray-200/80 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/40">
-          <div className="flex items-center gap-3 px-2 mb-3">
-            <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center text-white text-sm font-bold shadow-sm shrink-0">
-              {profile?.display_name?.charAt(0).toUpperCase() || "U"}
+          <button
+            type="button"
+            onClick={openPhotoModal}
+            title="Cambiar foto de perfil"
+            aria-label="Cambiar foto de perfil"
+            className="w-full flex items-center gap-3 px-2 py-1.5 mb-3 rounded-xl hover:bg-gray-100/90 dark:hover:bg-gray-800/70 transition-colors text-left group"
+          >
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden gradient-primary flex items-center justify-center text-white text-sm font-bold shadow-sm shrink-0 border border-gray-200/70 dark:border-gray-700">
+              {profile?.avatar_url ? (
+                <img
+                  src={profile.avatar_url}
+                  alt={profile?.display_name || "Foto de perfil"}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span>{profile?.display_name?.charAt(0).toUpperCase() || "U"}</span>
+              )}
+              <span className="absolute bottom-0 right-0 w-4 h-4 rounded-tl-md bg-black/60 text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition-opacity">
+                <CameraIcon className="w-2.5 h-2.5" aria-hidden="true" />
+              </span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
@@ -217,7 +260,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 {profile?.role === "super_admin" ? "Super Administrador" : "Operador"}
               </p>
             </div>
-          </div>
+          </button>
           <button
             onClick={signOut}
             className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-all border border-gray-200/70 dark:border-gray-700/70"
@@ -227,6 +270,74 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           </button>
         </div>
       </aside>
+
+      {/* Modal: Mi Foto de Perfil (solo foto editable) */}
+      <Modal
+        open={photoModalOpen}
+        onClose={() => !savingAvatar && setPhotoModalOpen(false)}
+        title="Mi Foto de Perfil"
+        size="sm"
+      >
+        <div className="space-y-5">
+          <div className="flex flex-col items-center gap-2">
+            {photoModalOpen && (
+              <PhotoUpload
+                currentPhoto={draftAvatar}
+                onPhotoUploaded={(url) => setDraftAvatar(url)}
+                onPhotoRemoved={() => setDraftAvatar(null)}
+                size="lg"
+              />
+            )}
+            <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+              Toca el recuadro para subir o cambiar tu foto (JPG/PNG, máx. 5MB)
+            </p>
+          </div>
+
+          {/* Datos de cuenta de solo lectura */}
+          <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200/70 dark:border-gray-700/70 p-3.5 space-y-2 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-gray-500 dark:text-gray-400 font-medium">Nombre</span>
+              <span className="font-bold text-gray-900 dark:text-white truncate">
+                {profile?.display_name || "Usuario"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-gray-500 dark:text-gray-400 font-medium">Correo</span>
+              <span className="font-semibold text-gray-700 dark:text-gray-300 truncate">
+                {profile?.email || user?.email || "—"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-gray-500 dark:text-gray-400 font-medium">Rol</span>
+              <span className="px-2 py-0.5 rounded-full font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                {profile?.role === "super_admin" ? "Super Administrador" : "Operador"}
+              </span>
+            </div>
+            <p className="text-[11px] text-gray-400 dark:text-gray-500 pt-1.5 border-t border-gray-200/70 dark:border-gray-700/70">
+              Por seguridad, solo puedes modificar tu foto de perfil. Tus demás datos son de solo lectura.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setPhotoModalOpen(false)}
+              disabled={savingAvatar}
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveAvatar}
+              disabled={savingAvatar}
+              className="px-5 py-2 gradient-primary text-white text-sm font-semibold rounded-xl shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+            >
+              {savingAvatar ? "Guardando..." : "Guardar Foto"}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </>
   );
 }

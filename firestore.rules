@@ -28,11 +28,11 @@ service cloud.firestore {
       allow create: if isAuth() && (request.auth.uid == userId || isAdmin());
 
       // Admin puede actualizar cualquier perfil
-      // Un usuario puede actualizar su propio perfil (solo campos seguros)
+      // Un usuario solo puede actualizar su propia foto de perfil (avatar_url y updated_at)
       allow update: if isAuth() && (
         isAdmin()
         || (request.auth.uid == userId
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar_url', 'updated_at']))
       );
 
       // Solo admin puede eliminar
