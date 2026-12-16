@@ -369,7 +369,7 @@ export default function ChildrenPage() {
 
       {/* Children Grid */}
       {filtered.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((child) => {
             const shiftLabel =
               child.shift === "completa"
@@ -388,10 +388,10 @@ export default function ChildrenPage() {
                 className="bg-white dark:bg-[#1a2438] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group"
               >
                 {/* Top Profile Header */}
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-800 dark:to-gray-700 shrink-0 border border-gray-100 dark:border-gray-700 flex items-center justify-center">
+                <div className="p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-2 sm:gap-3">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-800 dark:to-gray-700 shrink-0 border border-gray-100 dark:border-gray-700 flex items-center justify-center">
                         {child.photo_url ? (
                           <img src={child.photo_url} alt={child.first_name} className="w-full h-full object-cover" />
                         ) : (
@@ -403,12 +403,15 @@ export default function ChildrenPage() {
                           </span>
                         )}
                       </div>
-                      <div className="min-w-0">
-                        <h3 className="font-bold text-gray-900 dark:text-white text-base truncate">
+                      <div className="min-w-0 flex-1">
+                        <h3
+                          title={`${child.first_name} ${child.last_name}`}
+                          className="font-bold text-gray-900 dark:text-white text-sm sm:text-base leading-snug line-clamp-2 break-words"
+                        >
                           {child.first_name} {child.last_name}
                         </h3>
-                        <p className="text-xs font-semibold text-primary">{docLabel}</p>
-                        <div className="flex items-center gap-1.5 mt-1">
+                        <p className="text-xs font-semibold text-primary truncate mt-0.5">{docLabel}</p>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               child.status === "active"
@@ -433,18 +436,20 @@ export default function ChildrenPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 shrink-0 opacity-100 sm:opacity-80 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => openEdit(child)}
                         title="Editar estudiante"
-                        className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-primary/10 hover:text-primary text-gray-600 dark:text-gray-300 flex items-center justify-center transition-colors"
+                        aria-label={`Editar a ${child.first_name} ${child.last_name}`}
+                        className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-primary/10 hover:text-primary text-gray-600 dark:text-gray-300 flex items-center justify-center transition-colors shrink-0"
                       >
                         <PencilIcon className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setDeleteConfirm(child.id)}
                         title="Eliminar estudiante"
-                        className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-red-50 hover:text-red-600 text-gray-600 dark:text-gray-300 flex items-center justify-center transition-colors"
+                        aria-label={`Eliminar a ${child.first_name} ${child.last_name}`}
+                        className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-red-50 hover:text-red-600 text-gray-600 dark:text-gray-300 flex items-center justify-center transition-colors shrink-0"
                       >
                         <TrashIcon className="w-4 h-4" />
                       </button>
@@ -453,27 +458,27 @@ export default function ChildrenPage() {
 
                   {/* Group & Shift Details */}
                   <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold text-xs">
-                        <SparklesIcon className="w-3.5 h-3.5 text-blue-500" />
-                        {child.group?.name || "Sin Grupo Asignado"}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold text-xs max-w-full truncate">
+                        <SparklesIcon className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                        <span className="truncate">{child.group?.name || "Sin Grupo Asignado"}</span>
                       </span>
-                      <span className="text-gray-500 dark:text-gray-400 font-medium flex items-center gap-1">
-                        <ClockIcon className="w-3.5 h-3.5 text-amber-500" />
+                      <span className="text-gray-500 dark:text-gray-400 font-medium flex items-center gap-1 shrink-0">
+                        <ClockIcon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                         {shiftLabel}
                       </span>
                     </div>
 
                     {/* Guardian Info */}
                     <div className="pt-2 bg-gray-50/60 dark:bg-gray-800/40 p-2.5 rounded-xl space-y-1">
-                      <div className="flex items-center justify-between text-gray-700 dark:text-gray-300">
+                      <div className="flex flex-wrap items-center justify-between gap-1 text-gray-700 dark:text-gray-300">
                         <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Acudiente</span>
                         {child.guardian_phone && (
                           <a
                             href={`tel:${child.guardian_phone}`}
                             className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
                           >
-                            <PhoneIcon className="w-3 h-3" />
+                            <PhoneIcon className="w-3 h-3 shrink-0" />
                             {child.guardian_phone}
                           </a>
                         )}
@@ -484,7 +489,7 @@ export default function ChildrenPage() {
                       {child.guardian_email && (
                         <p className="text-[11px] text-blue-600 dark:text-blue-400 font-medium truncate flex items-center gap-1">
                           <EnvelopeIcon className="w-3 h-3 shrink-0" />
-                          {child.guardian_email}
+                          <span className="truncate">{child.guardian_email}</span>
                         </p>
                       )}
                     </div>
@@ -498,7 +503,7 @@ export default function ChildrenPage() {
                 </div>
 
                 {/* Bottom Action Footer */}
-                <div className="p-3 bg-gray-50/70 dark:bg-gray-800/40 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                <div className="p-3 bg-gray-50/70 dark:bg-gray-800/40 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-medium text-gray-400">
                     Ingreso: {child.enrollment_date || child.created_at?.slice(0, 10) || "S/F"}
                   </span>
@@ -506,7 +511,7 @@ export default function ChildrenPage() {
                     href={`/certificates?type=children&id=${child.id}`}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 transition-colors"
                   >
-                    <DocumentTextIcon className="w-4 h-4" />
+                    <DocumentTextIcon className="w-4 h-4 shrink-0" />
                     Constancia Asistencia
                   </Link>
                 </div>
