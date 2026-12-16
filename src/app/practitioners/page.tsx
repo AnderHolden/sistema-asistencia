@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, where } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
+import { useAuth } from "@/lib/auth-context";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -30,6 +31,8 @@ import {
 import type { Practitioner } from "@/types/database";
 
 export default function PractitionersPage() {
+  const { profile } = useAuth();
+  const isAdmin = profile?.role === "super_admin";
   const [practitioners, setPractitioners] = useState<Practitioner[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -213,13 +216,15 @@ export default function PractitionersPage() {
             <DocumentTextIcon className="w-4 h-4 text-emerald-500" />
             Certificados
           </Link>
-          <button
-            onClick={openCreate}
-            className="px-5 py-2.5 gradient-primary text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-2 text-sm"
-          >
-            <PlusIcon className="w-4 h-4" />
-            Registrar Practicante
-          </button>
+          {isAdmin && (
+            <button
+              onClick={openCreate}
+              className="px-5 py-2.5 gradient-primary text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-2 text-sm"
+            >
+              <PlusIcon className="w-4 h-4" />
+              Registrar Practicante
+            </button>
+          )}
         </div>
       </div>
 
@@ -315,7 +320,7 @@ export default function PractitionersPage() {
 
       {/* Practitioners Grid */}
       {filtered.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((p) => {
             const universityName = p.university || p.study || "Convenio Educativo";
             const careerName = p.career || p.role || "Práctica Formativa";
@@ -328,23 +333,24 @@ export default function PractitionersPage() {
                 className="bg-white dark:bg-[#1a2438] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group"
               >
                 {/* Top Profile Header */}
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 shrink-0 border border-gray-100 dark:border-gray-700 flex items-center justify-center">
+                <div className="p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-2 sm:gap-3">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 shrink-0 border border-gray-100 dark:border-gray-700 flex items-center justify-center">
                         {p.photo_url ? (
                           <img src={p.photo_url} alt={p.first_name} className="w-full h-full object-cover" />
                         ) : (
                           <AvatarFallback name={`${p.first_name} ${p.last_name}`} size="lg" />
                         )}
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-gray-900 dark:text-white text-base truncate">
-                            {p.first_name} {p.last_name}
-                          </h3>
-                        </div>
-                        <p className="text-xs font-semibold text-primary">{docLabel}</p>
+                      <div className="min-w-0 flex-1">
+                        <h3
+                          title={`${p.first_name} ${p.last_name}`}
+                          className="font-bold text-gray-900 dark:text-white text-sm sm:text-base leading-snug line-clamp-2 break-words"
+                        >
+                          {p.first_name} {p.last_name}
+                        </h3>
+                        <p className="text-xs font-semibold text-primary truncate mt-0.5">{docLabel}</p>
                         <span
                           className={`mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                             p.status === "active"
@@ -354,33 +360,37 @@ export default function PractitionersPage() {
                         >
                           {p.status === "active" ? (
                             <>
-                              <CheckCircleIcon className="w-3 h-3" /> En Práctica Activa
+                              <CheckCircleIcon className="w-3 h-3 shrink-0" /> En Práctica Activa
                             </>
                           ) : (
                             <>
-                              <XCircleIcon className="w-3 h-3" /> Finalizado
+                              <XCircleIcon className="w-3 h-3 shrink-0" /> Finalizado
                             </>
                           )}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                      <button
-                        onClick={() => openEdit(p)}
-                        title="Editar información"
-                        className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-primary/10 hover:text-primary text-gray-600 dark:text-gray-300 flex items-center justify-center transition-colors"
-                      >
-                        <PencilIcon className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => setDeleteConfirm(p.id)}
-                        title="Eliminar practicante"
-                        className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-red-50 hover:text-red-600 text-gray-600 dark:text-gray-300 flex items-center justify-center transition-colors"
-                      >
-                        <TrashIcon className="w-4 h-4" />
-                      </button>
-                    </div>
+                    {isAdmin && (
+                      <div className="flex items-center gap-1 shrink-0 opacity-100 sm:opacity-80 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => openEdit(p)}
+                          title="Editar información"
+                          aria-label={`Editar a ${p.first_name} ${p.last_name}`}
+                          className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-primary/10 hover:text-primary text-gray-600 dark:text-gray-300 flex items-center justify-center transition-colors shrink-0"
+                        >
+                          <PencilIcon className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setDeleteConfirm(p.id)}
+                          title="Eliminar practicante"
+                          aria-label={`Eliminar a ${p.first_name} ${p.last_name}`}
+                          className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-red-50 hover:text-red-600 text-gray-600 dark:text-gray-300 flex items-center justify-center transition-colors shrink-0"
+                        >
+                          <TrashIcon className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Academic & Practice Info */}
@@ -399,13 +409,13 @@ export default function PractitionersPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-gray-500 dark:text-gray-400 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-gray-500 dark:text-gray-400 pt-1">
                       <div className="flex items-center gap-1.5">
-                        <ClockIcon className="w-3.5 h-3.5 text-amber-500" />
+                        <ClockIcon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                         <span>{hoursPerDay}h / día</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <CalendarDaysIcon className="w-3.5 h-3.5 text-gray-400" />
+                        <CalendarDaysIcon className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                         <span>Desde: {p.start_date || p.hire_date || "S/F"}</span>
                       </div>
                     </div>
@@ -414,12 +424,13 @@ export default function PractitionersPage() {
                       <div className="pt-2 flex flex-wrap gap-2 text-[11px] text-gray-500 dark:text-gray-400">
                         {p.phone && (
                           <span className="flex items-center gap-1 bg-gray-50 dark:bg-gray-800/80 px-2 py-0.5 rounded-md">
-                            <PhoneIcon className="w-3 h-3 text-emerald-500" /> {p.phone}
+                            <PhoneIcon className="w-3 h-3 text-emerald-500 shrink-0" /> {p.phone}
                           </span>
                         )}
                         {p.email && (
-                          <span className="flex items-center gap-1 bg-gray-50 dark:bg-gray-800/80 px-2 py-0.5 rounded-md truncate max-w-[200px]" title={p.email}>
-                            <EnvelopeIcon className="w-3 h-3 text-blue-500" /> {p.email}
+                          <span className="flex items-center gap-1 bg-gray-50 dark:bg-gray-800/80 px-2 py-0.5 rounded-md max-w-full" title={p.email}>
+                            <EnvelopeIcon className="w-3 h-3 text-blue-500 shrink-0" />
+                            <span className="truncate">{p.email}</span>
                           </span>
                         )}
                       </div>
@@ -428,7 +439,7 @@ export default function PractitionersPage() {
                 </div>
 
                 {/* Bottom Action Footer */}
-                <div className="p-3 bg-gray-50/70 dark:bg-gray-800/40 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                <div className="p-3 bg-gray-50/70 dark:bg-gray-800/40 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 capitalize">
                     {p.role || "Practicante"}
                   </span>
@@ -436,7 +447,7 @@ export default function PractitionersPage() {
                     href={`/certificates?type=practitioners&id=${p.id}`}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 transition-colors"
                   >
-                    <DocumentTextIcon className="w-4 h-4" />
+                    <DocumentTextIcon className="w-4 h-4 shrink-0" />
                     Generar Certificado
                   </Link>
                 </div>
@@ -453,7 +464,7 @@ export default function PractitionersPage() {
               ? "Prueba cambiando los filtros o el texto de búsqueda."
               : "Comienza registrando a los estudiantes y auxiliares con convenio de prácticas formativas."}
           </p>
-          {!search && statusFilter === "all" && (
+          {isAdmin && !search && statusFilter === "all" && (
             <button
               onClick={openCreate}
               className="mt-5 px-5 py-2.5 gradient-primary text-white font-semibold rounded-xl shadow-md inline-flex items-center gap-2 text-sm"
