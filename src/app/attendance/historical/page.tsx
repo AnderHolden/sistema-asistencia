@@ -267,7 +267,7 @@ export default function HistoricalAttendancePage() {
                     )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-gray-900 dark:text-white text-sm">{child.first_name} {child.last_name}</h3>
+                        <h3 className="font-bold text-gray-900 dark:text-white text-sm uppercase">{child.first_name} {child.last_name}</h3>
                         {child.child_id_code && (
                           <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary">{child.child_id_code}</span>
                         )}

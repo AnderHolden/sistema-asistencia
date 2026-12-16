@@ -87,8 +87,8 @@ export default function PractitionersPage() {
   function openEdit(p: Practitioner) {
     setEditing(p);
     setForm({
-      first_name: p.first_name || "",
-      last_name: p.last_name || "",
+      first_name: (p.first_name || "").toUpperCase(),
+      last_name: (p.last_name || "").toUpperCase(),
       document_type: p.document_type || "CC",
       document: p.document || "",
       email: p.email || "",
@@ -123,6 +123,8 @@ export default function PractitionersPage() {
 
       const payload = {
         ...form,
+        first_name: form.first_name.trim().toUpperCase(),
+        last_name: form.last_name.trim().toUpperCase(),
         document: form.document.trim(),
         study: form.career || form.university || "", // Keep backward compatibility
         hire_date: form.start_date, // Keep backward compatibility
@@ -345,8 +347,8 @@ export default function PractitionersPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3
-                          title={`${p.first_name} ${p.last_name}`}
-                          className="font-bold text-gray-900 dark:text-white text-sm sm:text-base leading-snug line-clamp-2 break-words"
+                          title={`${p.first_name} ${p.last_name}`.toUpperCase()}
+                          className="font-bold text-gray-900 dark:text-white text-sm sm:text-base leading-snug line-clamp-2 break-words uppercase"
                         >
                           {p.first_name} {p.last_name}
                         </h3>
@@ -503,16 +505,16 @@ export default function PractitionersPage() {
               <Input
                 label="Nombres *"
                 value={form.first_name}
-                onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+                onChange={(e) => setForm({ ...form, first_name: e.target.value.toUpperCase() })}
                 required
-                placeholder="Ej: Camila Andrea"
+                placeholder="Ej: CAMILA ANDREA"
               />
               <Input
                 label="Apellidos *"
                 value={form.last_name}
-                onChange={(e) => setForm({ ...form, last_name: e.target.value })}
+                onChange={(e) => setForm({ ...form, last_name: e.target.value.toUpperCase() })}
                 required
-                placeholder="Ej: Gómez Restrepo"
+                placeholder="Ej: GÓMEZ RESTREPO"
               />
             </div>
 
